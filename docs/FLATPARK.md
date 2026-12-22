@@ -17,7 +17,7 @@ Com o GNOME SDK e Platform 51 e o Flatpak Builder instalados:
 flatpak run org.flatpak.Builder --force-clean --repo=flatpak-repo flatpak-build io.github.ricardo_pompeu.Instances.json
 mkdir -p dist
 flatpak build-bundle flatpak-repo dist/instances.flatpak io.github.ricardo_pompeu.Instances
-packaging/export-release.sh flatpak-build 0.1
+packaging/export-release.sh flatpak-build 0.1.1
 ```
 
 O workflow **Build Linux release** gera ambos os arquivos e os checksums.
@@ -28,8 +28,8 @@ tag corresponda à versão no Meson, e use a URL pública do asset.
 ## Preparar a entrada do FlatPark
 
 ```sh
-packaging/prepare-flatpark.sh dist/instances-0.1-linux-x86_64.tar.gz \
-  https://github.com/ricardo-pompeu/Instances/releases/download/v0.1/instances-0.1-linux-x86_64.tar.gz \
+packaging/prepare-flatpark.sh dist/instances-0.1.1-linux-x86_64.tar.gz \
+  https://github.com/ricardo-pompeu/Instances/releases/download/v0.1.1/instances-0.1.1-linux-x86_64.tar.gz \
   /caminho/flatpark/registry/io.github.ricardo_pompeu.Instances
 ```
 

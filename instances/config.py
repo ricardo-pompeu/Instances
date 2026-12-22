@@ -7,7 +7,7 @@ try:
     from ._build_config import APP_ID, DATA_DIR, LOCALE_DIR, VERSION
 except ImportError:
     APP_ID = 'io.github.ricardo_pompeu.Instances'
-    VERSION = '0.1'
+    VERSION = '0.1.1'
     DATA_DIR = str(Path(__file__).resolve().parent.parent / 'data')
     LOCALE_DIR = str(Path(__file__).resolve().parent.parent / 'data' / 'locale')
 

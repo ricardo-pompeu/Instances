@@ -5,6 +5,9 @@ sdk: org.gnome.Sdk
 command: instances
 separate-locales: false
 finish-args:
+  # Locate the upstream payload and its Python modules.
+  - --env=INSTANCES_PAYLOAD=/app/extra
+  - --env=PYTHONPATH=/app/extra/lib/python3.14/site-packages
   # Local Ollama API and model downloads.
   - --share=network
   # Wayland and X11 fallback, including shared memory for X11.

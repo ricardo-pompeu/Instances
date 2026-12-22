@@ -15,7 +15,9 @@ size=$(wc -c < "$archive")
 mkdir -p "$dest"
 cp "$root/packaging/flatpark/flatpark.yml" "$root/packaging/flatpark/apply_extra.sh" \
    "$root/packaging/flatpark/instances-wrapper" "$root/packaging/flatpark/resolve-update.sh" "$dest/"
-cp "$root/data/$id.metainfo.xml" "$root/data/icons/hicolor/scalable/apps/$id.svg" "$dest/"
+cp "$root/data/icons/hicolor/scalable/apps/$id.svg" "$dest/"
+sed "s|https://github.com/ricardo-pompeu/Instances/issues|https://github.com/flatpark/flatpark/issues|" \
+  "$root/data/$id.metainfo.xml" > "$dest/$id.metainfo.xml"
 cp "$root/data/$id.desktop.in" "$dest/$id.desktop"
 sed -e "s|@URL@|$url|" -e "s|@SHA256@|${sha%% *}|" -e "s|@SIZE@|$size|" \
   "$root/packaging/flatpark/manifest.in" > "$dest/$id.yml"

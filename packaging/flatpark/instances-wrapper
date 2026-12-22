@@ -1,6 +1,4 @@
 #!/bin/sh
 set -eu
-export INSTANCES_PAYLOAD=/app/extra
-export PYTHONPATH=/app/extra/lib/python3.14/site-packages
 export PATH="/app/extra/bin:$PATH"
 exec /app/extra/bin/instances "$@"
