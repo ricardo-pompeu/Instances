@@ -10,13 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - name: Install Flatpak and GNOME SDK
+        run: |
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder
-          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51 org.flatpak.Builder
-      - run: flatpak run org.flatpak.Builder --user --force-clean --repo=flatpak-repo flatpak-build io.github.ricardo_pompeu.Instances.json
-      - run: |
+          sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install --system -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+      - name: Build package
+        run: flatpak-builder --force-clean --repo=flatpak-repo flatpak-build io.github.ricardo_pompeu.Instances.json
+      - name: Generate release files
+        run: |
           version=$(sed -n "1s/.*version: '\([^']*\)'.*/\1/p" meson.build)
           if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$version"; fi
           packaging/export-release.sh flatpak-build "$version"
@@ -27,3 +30,30 @@ jobs:
           name: instances-linux-x86_64
           path: dist/
           if-no-files-found: error
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: linux
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: instances-linux-x86_64
+          path: dist
+      - name: Publish release after files are ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --title "Instances ${TAG#v}" --notes "Linux x86_64. Ollama is installed separately."
+  flatpark:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions: {}
+    continue-on-error: true
+    steps:
+      - uses: flatpark/publish-action@b67fca1b80b095541bc011967e0a35292bed14d8
+        with:
+          app-id: io.github.ricardo_pompeu.Instances
+          tag: ${{ github.ref_name }}
