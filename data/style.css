@@ -12,11 +12,19 @@
   color: inherit;
 }
 
-/* Evita que o espaçamento interno de AdwStatusPage seja aplicado à
- * caixa de sugestões, que também está dentro de um AdwClamp. */
-statuspage.compact .welcome-suggestions {
-  border-spacing: 8px;
+.message-assistant {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card-bg-color);
 }
-.welcome-suggestions > button.suggestion-button {
-  padding: 10px 14px;
+.code-block {
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--view-bg-color);
+  color: var(--view-fg-color);
+  border: 1px solid var(--border-color);
+}
+.quote-block {
+  border-left: 3px solid var(--border-color);
+  padding-left: 12px;
 }

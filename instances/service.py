@@ -1,5 +1,6 @@
 """Verificação e inicialização do serviço local do Ollama."""
 
+import os
 import shutil
 import subprocess
 import time
@@ -21,10 +22,17 @@ def ollama_esta_disponivel() -> bool:
         return False
 
 
+def in_flatpak() -> bool:
+    return os.path.isfile('/.flatpak-info')
+
+
 def garantir_servico_ollama() -> tuple[bool, str]:
     """Inicia o servico usando a autorizacao grafica do PolicyKit."""
     if ollama_esta_disponivel():
         return True, _("Servidor conectado")
+
+    if in_flatpak():
+        return False, _("O Ollama não está respondendo. Instale e inicie o Ollama no computador e reconecte.")
 
     if not shutil.which("ollama"):
         return False, _("O Ollama não está instalado")

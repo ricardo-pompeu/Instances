@@ -23,7 +23,8 @@ class InstancesApplication(Adw.Application):
     def do_startup(self):
         Adw.Application.do_startup(self)
         initialize()
-        GLib.set_application_name(_('Instances'))
+        if GLib.get_application_name() != _('Instances'):
+            GLib.set_application_name(_('Instances'))
         Gtk.Window.set_default_icon_name(APP_ID)
         action = Gio.SimpleAction.new('quit', None)
         action.connect('activate', self._quit)
@@ -32,9 +33,11 @@ class InstancesApplication(Adw.Application):
         self.set_accels_for_action('window.close', ['<Control>w'])
 
     def _quit(self, *_args):
-        for window in self.get_windows():
+        windows = self.get_windows()
+        for window in windows:
             window.close()
-        self.quit()
+        if not windows:
+            self.quit()
 
     def do_activate(self):
         from .ui.window import InstancesWindow
@@ -48,4 +51,7 @@ class InstancesApplication(Adw.Application):
 def main(argv: list[str] | None = None) -> int:
     """Entrada comum ao módulo Python e ao launcher instalado."""
     logging.basicConfig(level=logging.WARNING)
+    initialize()
+    GLib.set_prgname('instances')
+    GLib.set_application_name(_('Instances'))
     return InstancesApplication().run(sys.argv if argv is None else argv)

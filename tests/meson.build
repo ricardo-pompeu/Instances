@@ -16,3 +16,8 @@ test(
   'ui-smoke', python,
   args: files('../tools/ui_smoke.py'), env: ui_environment, timeout: 30,
 )
+
+test(
+  'speech-ui-smoke', python,
+  args: files('../tools/speech_ui_smoke.py'), env: ui_environment, timeout: 30,
+)

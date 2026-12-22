@@ -15,3 +15,8 @@ _build/
 .aws/
 .env
 .env.*
+
+/.flatpak-builder/
+/flatpak-build/
+/flatpak-repo/
+/dist/

@@ -1,0 +1,29 @@
+name: Build Linux release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51 org.flatpak.Builder
+      - run: flatpak run org.flatpak.Builder --user --force-clean --repo=flatpak-repo flatpak-build io.github.ricardo_pompeu.Instances.json
+      - run: |
+          version=$(sed -n "1s/.*version: '\([^']*\)'.*/\1/p" meson.build)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          packaging/export-release.sh flatpak-build "$version"
+          flatpak build-bundle flatpak-repo "dist/instances-$version.flatpak" io.github.ricardo_pompeu.Instances
+          (cd dist && sha256sum *.tar.gz *.flatpak > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instances-linux-x86_64
+          path: dist/
+          if-no-files-found: error

@@ -1,8 +1,10 @@
 #!@PYTHON@
 """Launcher configurado pelo Meson."""
+import os
 import sys
 
-sys.path.insert(0, '@DATA_DIR@')
+payload = os.environ.get('INSTANCES_PAYLOAD')
+sys.path.insert(0, os.path.join(payload, 'share/instances') if payload else '@DATA_DIR@')
 
 from instances.application import main
 

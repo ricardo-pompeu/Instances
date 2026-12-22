@@ -1,0 +1,44 @@
+id: io.github.ricardo_pompeu.Instances
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: instances
+separate-locales: false
+finish-args:
+  # Local Ollama API and model downloads.
+  - --share=network
+  # Wayland and X11 fallback, including shared memory for X11.
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  # Microphone for local dictation and accelerated GTK rendering.
+  - --socket=pulseaudio
+  - --device=dri
+modules:
+  - name: instances
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 instances-wrapper /app/bin/instances
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm644 io.github.ricardo_pompeu.Instances.desktop /app/share/applications/io.github.ricardo_pompeu.Instances.desktop
+      - install -Dm644 io.github.ricardo_pompeu.Instances.metainfo.xml /app/share/metainfo/io.github.ricardo_pompeu.Instances.metainfo.xml
+      - install -Dm644 io.github.ricardo_pompeu.Instances.svg /app/share/icons/hicolor/scalable/apps/io.github.ricardo_pompeu.Instances.svg
+    sources:
+      - type: file
+        path: instances-wrapper
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: io.github.ricardo_pompeu.Instances.desktop
+      - type: file
+        path: io.github.ricardo_pompeu.Instances.metainfo.xml
+      - type: file
+        path: io.github.ricardo_pompeu.Instances.svg
+      # BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: instances.tar.gz
+        only-arches: [x86_64]
+        url: @URL@
+        sha256: @SHA256@
+        size: @SIZE@
+      # END MANAGED EXTRA-DATA

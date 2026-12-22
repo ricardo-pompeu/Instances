@@ -4,11 +4,25 @@ import unittest
 from unittest.mock import patch
 
 from instances.conversations import Conversa, Mensagem
-from instances.ollama import OllamaClient, baixar_modelo, listar_modelos
+from instances.ollama import (OllamaClient, baixar_modelo, listar_modelos,
+                              opcoes_raciocinio, valores_raciocinio, localidade_modelo)
 from instances.service import garantir_servico_ollama
 
 
 class ServiceTest(unittest.TestCase):
+    def test_flatpak_desconectado_nao_tenta_iniciar_servico_no_host(self):
+        with (
+            patch('instances.service.in_flatpak', return_value=True),
+            patch('instances.service.ollama_esta_disponivel', return_value=False),
+            patch('instances.service.shutil.which') as which,
+            patch('instances.service.subprocess.run') as run,
+        ):
+            connected, message = garantir_servico_ollama()
+        self.assertFalse(connected)
+        self.assertIn('Ollama', message)
+        which.assert_not_called()
+        run.assert_not_called()
+
     def test_servidor_conectado_nao_inicia_systemd(self):
         with (
             patch('instances.service.ollama_esta_disponivel', return_value=True),
@@ -57,13 +71,63 @@ class ConversasTest(unittest.TestCase):
 
 
 class OllamaTest(unittest.TestCase):
+    def test_opcoes_de_raciocinio_respeitam_metadata_e_modelos_sem_suporte(self):
+        self.assertEqual(valores_raciocinio({'thinking': {'values': [False, True]}}), [False, True])
+        self.assertEqual(valores_raciocinio({'thinking': {'values': ['low', 'medium', 'high']}}),
+                         ['low', 'medium', 'high'])
+        self.assertEqual(valores_raciocinio({'thinking': {'values': [False]}}), [])
+        self.assertEqual(valores_raciocinio({'capabilities': ['completion']}), [])
+        self.assertEqual(valores_raciocinio({'capabilities': ['thinking']}, 'qwen3:4b'), [False, True])
+        self.assertEqual(valores_raciocinio({'capabilities': ['thinking']}, 'gpt-oss:20b'),
+                         ['low', 'medium', 'high'])
+
+    def test_listagem_guarda_controles_sem_exigir_rede_na_interface(self):
+        resposta = RespostaFalsa(dados={'models': [{'name': 'qwen-teste'}]})
+        detalhes = RespostaFalsa(dados={'capabilities': ['completion', 'thinking'],
+                                     'thinking': {'values': [False, True], 'default': True}})
+        with (patch('instances.ollama.requests.get', return_value=resposta),
+              patch('instances.ollama.requests.post', return_value=detalhes)):
+            self.assertEqual(listar_modelos(), ['qwen-teste'])
+        self.assertEqual(opcoes_raciocinio('qwen-teste'), [False, True])
+
+    def test_localidade_distingue_local_nuvem_remoto_e_desconhecido(self):
+        response = RespostaFalsa(dados={'models': [
+            {'name': 'ui-local', 'capabilities': ['completion']},
+            {'name': 'ui-cloud', 'capabilities': ['completion'], 'remote_host': 'https://ollama.com'},
+            {'name': 'ui-remoto', 'capabilities': ['completion'], 'remote_host': 'http://servidor.local:11434'},
+        ]})
+        with patch('instances.ollama.requests.get', return_value=response):
+            listar_modelos()
+        self.assertEqual(localidade_modelo('ui-local'), 'Local')
+        self.assertEqual(localidade_modelo('ui-cloud'), 'Nuvem')
+        self.assertEqual(localidade_modelo('ui-remoto'), 'Remoto')
+        self.assertEqual(localidade_modelo('ui-metadata-nao-carregado'), 'Não verificado')
+
+    def test_think_false_true_e_niveis_sao_enviados_ao_ollama(self):
+        for modo in (None, False, True, 'low'):
+            with self.subTest(modo=modo):
+                resposta = RespostaFalsa(linhas=[
+                    '{"message":{"thinking":"raciocínio separado","content":""}}',
+                    '{"message":{"content":"resposta final"}}',
+                ])
+                with patch('instances.ollama.requests.post', return_value=resposta) as post:
+                    self.assertEqual(list(OllamaClient().iterar_resposta('qwen3', [], think=modo)),
+                                     ['resposta final'])
+                payload = post.call_args.kwargs['json']
+                if modo is None:
+                    self.assertNotIn('think', payload)
+                else:
+                    self.assertEqual(payload['think'], modo)
+                    self.assertIs(type(payload['think']), type(modo))
+
     def test_lista_modelos_ordenados_e_filtra_modelos_sem_completion(self):
         resposta = RespostaFalsa(dados={"models": [
             {"name": "zeta:latest"},
             {"name": "embed", "capabilities": ["embedding"]},
             {"name": "Alfa", "capabilities": ["completion"]},
         ]})
-        with patch("instances.ollama.requests.get", return_value=resposta):
+        with (patch("instances.ollama.requests.get", return_value=resposta),
+              patch("instances.ollama.requests.post", return_value=RespostaFalsa(dados={'capabilities': ['completion']}))):
             self.assertEqual(listar_modelos(), ["Alfa", "zeta:latest"])
 
     def test_fragmento_malformado_nao_passa_para_interface(self):
@@ -85,6 +149,17 @@ class OllamaTest(unittest.TestCase):
                 list(cliente.iterar_resposta("modelo", [])), ["Olá", " mundo"]
             )
         self.assertIsNone(cliente.resposta_ativa)
+
+    def test_stream_informa_atividade_sem_expor_raciocinio(self):
+        resposta = RespostaFalsa(linhas=[
+            '{"message":{"thinking":"conteúdo interno"}}',
+            '{"message":{"content":"resposta"}}',
+        ])
+        fases = []
+        with patch('instances.ollama.requests.post', return_value=resposta):
+            texto = list(OllamaClient().iterar_resposta('modelo', [], activity=fases.append))
+        self.assertEqual(texto, ['resposta'])
+        self.assertEqual(fases, ['thinking', 'answer'])
 
     def test_download_informa_progresso(self):
         resposta = RespostaFalsa(linhas=[

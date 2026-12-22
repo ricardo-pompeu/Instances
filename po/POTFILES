@@ -1,4 +1,4 @@
-data/com.example.Instances.desktop.in
+data/io.github.ricardo_pompeu.Instances.desktop.in
 data/ui/window.ui
 data/ui/sidebar.ui
 data/ui/download-dialog.ui
@@ -9,4 +9,14 @@ instances/service.py
 instances/ui/window.py
 instances/ui/sidebar.py
 instances/ui/download_dialog.py
+instances/ui/rag_dialog.py
+instances/rag.py
+instances/vector_db.py
 instances/application.py
+instances/storage.py
+instances/local_api.py
+instances/ui/api_dialog.py
+instances/ui/response.py
+instances/speech.py
+instances/ui/speech_dialog.py
+instances/speech_session.py

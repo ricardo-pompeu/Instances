@@ -15,7 +15,7 @@ endif
 runtime_check = run_command(python, files('tools/check_runtime.py'), check: true)
 message(runtime_check.stdout().strip())
 
-app_id = 'com.example.Instances'
+app_id = 'io.github.ricardo_pompeu.Instances'
 pkgdatadir = get_option('prefix') / get_option('datadir') / 'instances'
 localedir = get_option('prefix') / get_option('localedir')
 configuration = configuration_data()
@@ -29,6 +29,8 @@ subdir('instances')
 subdir('data')
 subdir('po')
 subdir('tests')
+
+install_data('LICENSE', install_dir: get_option('datadir') / 'licenses' / 'instances')
 
 gnome.post_install(gtk_update_icon_cache: true)
 

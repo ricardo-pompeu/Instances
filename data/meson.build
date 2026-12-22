@@ -32,5 +32,11 @@ install_data(
 install_data(
   'icons/hicolor/symbolic/actions/paper-plane-symbolic.svg',
   'icons/hicolor/symbolic/actions/plus-framed-symbolic.svg',
+  'icons/hicolor/symbolic/actions/ai-slop-symbolic.svg',
   install_dir: get_option('datadir') / 'icons/hicolor/symbolic/actions',
+)
+
+install_data(
+  app_id + '.metainfo.xml',
+  install_dir: get_option('datadir') / 'metainfo',
 )

@@ -1,0 +1,15 @@
+name: Notificar FlatPark
+on:
+  release:
+    types: [published]
+permissions: {}
+jobs:
+  flatpark:
+    if: "!github.event.release.prerelease"
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: flatpark/publish-action@b67fca1b80b095541bc011967e0a35292bed14d8 # v1
+        with:
+          app-id: io.github.ricardo_pompeu.Instances
+          tag: ${{ github.event.release.tag_name }}

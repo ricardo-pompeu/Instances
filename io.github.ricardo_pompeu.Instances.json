@@ -1,0 +1,68 @@
+{
+  "id": "io.github.ricardo_pompeu.Instances",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "51",
+  "sdk": "org.gnome.Sdk",
+  "command": "instances",
+  "separate-locales": false,
+  "cleanup": ["/include", "/lib/*.a", "/lib/pkgconfig", "/lib/cmake", "/bin/bench", "/bin/main", "/bin/parakeet-*", "/bin/whisper-bench", "/bin/whisper-server", "/bin/whisper-quantize", "/bin/whisper-vad-speech-segments"],
+  "finish-args": [
+    "--share=network",
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--socket=pulseaudio",
+    "--device=dri",
+    "--env=PYTHONPATH=/app/lib/python3.14/site-packages"
+  ],
+  "modules": [
+    "packaging/python-deps.json",
+    {
+      "name": "whisper",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DBUILD_SHARED_LIBS=OFF",
+        "-DGGML_NATIVE=OFF",
+        "-DGGML_OPENMP=OFF",
+        "-DWHISPER_BUILD_TESTS=OFF",
+        "-DWHISPER_BUILD_SERVER=OFF"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "archive-type": "tar-gzip",
+          "url": "https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/refs/tags/v1.9.5",
+          "sha256": "ff1a9053feb509ff9d7729703355541ae9690073a6b1c40eb692c962e0dc1720"
+        }
+      ]
+    },
+    {
+      "name": "instances",
+      "buildsystem": "meson",
+      "sources": [
+        {
+          "type": "dir",
+          "path": ".",
+          "skip": [
+            ".git",
+            ".agents",
+            ".aws",
+            ".codex",
+            ".local-build",
+            ".flatpak-builder",
+            "build",
+            "reference",
+            "dist",
+            "flatpak-build",
+            "flatpak-repo"
+          ]
+        }
+      ]
+    }
+  ],
+  "build-options": {
+    "env": {
+      "PYTHONPATH": "/app/lib/python3.14/site-packages"
+    }
+  }
+}

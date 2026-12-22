@@ -11,7 +11,7 @@
         <child type="top">
           <object class="AdwHeaderBar">
             <property name="title-widget">
-              <object class="AdwWindowTitle"><property name="title" translatable="yes">Instances</property></object>
+              <object class="AdwWindowTitle"><property name="title" translatable="yes">Conversas</property></object>
             </property>
             <child type="start">
               <object class="GtkButton" id="new_button">
@@ -23,7 +23,7 @@
             <child type="end">
               <object class="GtkToggleButton" id="search_button">
                 <property name="icon-name">edit-find-symbolic</property>
-                <property name="tooltip-text" translatable="yes">Buscar conversas (Ctrl+F)</property>
+                <property name="tooltip-text" translatable="yes">Buscar conversas por título (Ctrl+F)</property>
               </object>
             </child>
           </object>
@@ -33,7 +33,7 @@
             <property name="search-mode-enabled" bind-source="search_button" bind-property="active" bind-flags="bidirectional|sync-create"/>
             <property name="child">
               <object class="GtkSearchEntry" id="search_entry">
-                <property name="placeholder-text" translatable="yes">Buscar conversas</property>
+                <property name="placeholder-text" translatable="yes">Buscar por título</property>
                 <property name="hexpand">True</property>
               </object>
             </property>
@@ -48,23 +48,33 @@
               </object>
             </property>
             <property name="placeholder">
-              <object class="AdwStatusPage">
-                <property name="icon-name">edit-find-symbolic</property>
-                <property name="title" translatable="yes">Nenhuma conversa encontrada</property>
-                <property name="description" translatable="yes">Tente outra busca.</property>
+              <object class="AdwStatusPage" id="empty_state">
+                <style><class name="compact"/></style>
+                <property name="title" translatable="yes">Nenhuma conversa</property>
+                <property name="description" translatable="yes">Crie uma conversa para começar.</property>
+                <property name="child">
+                  <object class="GtkButton" id="clear_search_button">
+                    <property name="label" translatable="yes">Limpar busca</property>
+                    <property name="halign">center</property>
+                    <property name="visible">False</property>
+                  </object>
+                </property>
               </object>
             </property>
             <child>
-              <object class="AdwSidebarSection" id="section">
-                <property name="title" translatable="yes">Conversas</property>
-              </object>
+              <object class="AdwSidebarSection" id="section"/>
             </child>
           </object>
         </property>
         <child type="bottom">
-          <object class="GtkLabel">
-            <property name="label" translatable="yes">Conversas desta sessão</property>
+          <object class="GtkLabel" id="storage_label">
+            <property name="visible">False</property>
+            <property name="label" translatable="yes">Salvo neste computador</property>
             <property name="wrap">True</property>
+            <property name="xalign">0</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="tooltip-text" translatable="yes">Conversas, rascunhos e documentos são salvos localmente para este usuário.</property>
             <property name="margin-top">12</property>
             <property name="margin-bottom">12</property>
             <style><class name="caption"/><class name="dimmed"/></style>

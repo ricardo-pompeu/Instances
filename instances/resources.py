@@ -70,3 +70,17 @@ def load_styles(display) -> None:
     Gtk.StyleContext.add_provider_for_display(
         display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
     )
+
+
+def welcome_icon():
+    """Renderiza o ícone de boas-vindas sem ampliar o bitmap de 16 px do tema."""
+    initialize()
+    if _resource is not None:
+        file = Gio.File.new_for_uri(
+            f'resource://{RESOURCE_PREFIX}/icons/scalable/actions/ai-slop-symbolic.svg'
+        )
+    else:
+        file = Gio.File.new_for_path(str(
+            Path(DATA_DIR) / 'icons/hicolor/symbolic/actions/ai-slop-symbolic.svg'
+        ))
+    return Gtk.IconPaintable.new_for_file(file, 128, 1)
