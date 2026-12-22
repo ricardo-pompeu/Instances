@@ -48,6 +48,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: gh release create "$TAG" dist/* --title "Instances ${TAG#v}" --notes "Linux x86_64. Ollama is installed separately."
   flatpark:
+    # Enable after the app is listed in the FlatPark catalog.
+    if: vars.FLATPARK_PUBLISHED == 'true'
     needs: publish
     runs-on: ubuntu-latest
     permissions: {}

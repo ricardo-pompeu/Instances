@@ -51,3 +51,8 @@ Para verificar a API local e as dependências no pacote instalado:
 ```sh
 flatpak run --command=python3 io.github.ricardo_pompeu.Instances - < packaging/smoke.py
 ```
+
+Após a listagem do Instances no catálogo, configure a variável de repositório
+`FLATPARK_PUBLISHED` como `true` em **Settings → Secrets and variables →
+Actions → Variables**. Isso habilita as notificações de release nos dois
+workflows. Antes da listagem, o endpoint retorna `unknown app_id`.

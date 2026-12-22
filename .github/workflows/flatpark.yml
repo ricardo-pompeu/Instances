@@ -5,7 +5,7 @@ on:
 permissions: {}
 jobs:
   flatpark:
-    if: "!github.event.release.prerelease"
+    if: vars.FLATPARK_PUBLISHED == 'true' && !github.event.release.prerelease
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
