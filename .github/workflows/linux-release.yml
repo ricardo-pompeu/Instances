@@ -20,7 +20,7 @@ jobs:
         run: flatpak-builder --force-clean --repo=flatpak-repo flatpak-build io.github.ricardo_pompeu.Instances.json
       - name: Generate release files
         run: |
-          version=$(sed -n "1s/.*version: '\([^']*\)'.*/\1/p" meson.build)
+          version=$(sed -n "1s/.*[, ]version: '\([^']*\)'.*/\1/p" meson.build)
           if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$version"; fi
           packaging/export-release.sh flatpak-build "$version"
           flatpak build-bundle flatpak-repo "dist/instances-$version.flatpak" io.github.ricardo_pompeu.Instances

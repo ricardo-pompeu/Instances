@@ -1,4 +1,4 @@
-project('instances', version: '0.1.2', meson_version: '>= 1.0.0')
+project('instances', version: '0.1.3', meson_version: '>= 1.0.0')
 
 python = import('python').find_installation('python3', modules: ['gi', 'requests'])
 gnome = import('gnome')
